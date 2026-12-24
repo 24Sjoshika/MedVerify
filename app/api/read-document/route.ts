@@ -28,7 +28,7 @@ export async function POST(req: Request) {
     const b = await readBlob(f.storagePath);
     if (sha(b) !== f.sha256)
       return reply("File integrity check failed. Replace this file.");
-    if (f.scanStatus !== "CLEAN") {
+    if ((f.scanStatus!=="CLEAN" && !(process.env.VERCEL && f.scanStatus==="SANITIZED"))) {
       try {
         await scanEvidence(b, f.fileName.split(".").pop() || "");
       } catch {

@@ -22,6 +22,7 @@ async function post(op: string, data = new FormData()) {
   data.set("op", op);
   data.set("consent", "yes");
   const res = await fetch("/api/face", { method: "POST", body: data });
+  if(res.status===413) throw Error("Camera images are too large. Restart at a lower resolution.");
   const result = await res.json();
   if (!res.ok) throw Error(result.error || "Capture unavailable.");
   return result;
@@ -190,7 +191,7 @@ export function FaceCheck({
     try {
       const v = video.current!,
         c = document.createElement("canvas");
-      c.width = Math.min(720, v.videoWidth);
+      c.width = Math.round(v.videoWidth * Math.min(1, 720 / Math.max(v.videoWidth,v.videoHeight)));
       c.height = Math.round((c.width * v.videoHeight) / v.videoWidth);
       const pair: Blob[] = [];
       for (const delay of index === 0 ? [100, 420] : [300, 650]) {

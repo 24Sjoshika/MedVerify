@@ -3,6 +3,7 @@ import {assess} from "../../lib/verification/assessment";
 import {Dashboard} from "../Dashboard";
 import ReadDocument from "../ReadDocument";
 import { RegistryHome } from "../RegistryHome";
+import {HostedUpload} from "../HostedUpload";
 import { FaceCheck } from "../FaceCheck";
 import { binding, currentFace, cameraProgress } from "../../lib/face";
 import { UploadSlot } from "../UploadSlot";
@@ -52,7 +53,7 @@ export default async function Page({
     q = await searchParams;
   if (extra) notFound();
   const ip = (await headers()).get("x-real-ip") || "local";
-  const error = q.evidence ? <p role="alert" className="warn">{q.evidence==="duplicate"?"Two uploads contain the same file. Provide separate evidence for each item.":q.evidence==="format"?"Use a readable, single-frame JPEG or PNG at least 160 pixels on each side, or a static unencrypted PDF of up to 25 pages.":"File blocked. The malware scanner could not confirm a clean result. Check the file or try again when scanning is available."}</p> : q.error && (
+  const error = q.evidence ? <p role="alert" className="warn">{q.evidence==="size"?"Choose a smaller file, up to 4 MB.":q.evidence==="rebuild"?"The document could not be rebuilt safely. Try a smaller PDF or JPEG.":q.evidence==="duplicate"?"Two uploads contain the same file. Provide separate evidence for each item.":q.evidence==="format"?"Use a readable, single-frame JPEG or PNG at least 160 pixels on each side, or a static unencrypted PDF of up to 25 pages.":"File blocked. The malware scanner could not confirm a clean result. Check the file or try again when scanning is available."}</p> : q.error && (
     <p className="warn">
       Couldn’t complete this step. Check your details, unique registration,
       required documents and permissions.
@@ -341,14 +342,6 @@ export default async function Page({
       }
     }
     if (d && d.status !== "PENDING") redirect("/account");
-    if (process.env.VERCEL && (id==="files" || id==="submit")) return (
-      <article>
-        <small>Application · Saved draft</small>
-        <h1>Document and camera checks</h1>
-        <p>Online document scanning and face checks are unavailable. You can edit your draft and return later. Please do not send identity documents by email.</p>
-        <div className="stepNav"><a href="/apply/qualifications">← Back to qualifications</a><a href="/account">Return to workspace →</a></div>
-      </article>
-    );
     const verified = practice || confirmed(d?.draft, mode());
     if (!verified && id !== "personal") redirect("/apply/personal?verify=1");
     if (!steps.includes(id) || (!d?.fullName && id !== "personal"))
@@ -422,8 +415,9 @@ export default async function Page({
           ) : id === "files" ? (
             <>
               <p>
-                Upload three fictional documents (PDF, PNG or JPEG, up to 10 MB each). The camera check takes place in Step 5. Never upload a real government ID.
+                Upload three fictional documents (PDF, PNG or JPEG, up to {process.env.VERCEL?"4":"10"} MB each). The camera check takes place in Step 5. Never upload a real government ID.
               </p>
+              {process.env.VERCEL && <><p>Files are rebuilt as image copies for screening. Approval requires a separate antivirus check.</p><HostedUpload/></>}
               {q.missing && (
                 <p role="alert" className="warn">
                   Progress saved. Complete all three documents to continue.
@@ -804,7 +798,7 @@ export default async function Page({
         <>
           <h2>Submitted claims</h2>
           <p>
-            New uploads are scanned for malware. Earlier files marked UNSCANNED must pass screening before submission. CLEAN describes file safety only. Text comparison reads the first page in English and cannot prove authenticity.
+            {process.env.VERCEL?"SANITIZED means a copy was rebuilt from pixels. Full antivirus clearance is still required for approval.":"New uploads are scanned for malware. CLEAN describes file safety only."} Text comparison reads the first page in English and cannot prove authenticity.
           </p>
         </>
       )}

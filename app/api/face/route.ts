@@ -137,7 +137,7 @@ export async function POST(req: Request) {
       bytes = await readBlob(z.uuid().parse(ref.storagePath));
       if (sha(bytes) !== ref.sha256)
         return reply({ error: "Replace the saved selfie." }, 409);
-      if (ref.scanStatus !== "CLEAN") {
+      if ((ref.scanStatus!=="CLEAN" && !(process.env.VERCEL && ref.scanStatus==="SANITIZED"))) {
         try {
           await scanEvidence(bytes, ref.fileName.split(".").pop() || "");
         } catch {

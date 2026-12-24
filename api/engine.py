@@ -24,6 +24,33 @@ def load_model(item):
         file.write(blob)
     os.replace(file.name,dest)
 
+def rasterize(body):
+    import base64
+    import pypdfium2 as pdfium
+    import cv2
+    pages=[]
+    size=0
+    with pdfium.PdfDocument(body) as doc:
+        if not 1 <= len(doc) <= 25:
+            raise ValueError("Invalid page count")
+        for page in doc:
+            w,h=page.get_size()
+            if min(w,h)<10 or max(w,h)>20000:
+                raise ValueError("Invalid page size")
+            bitmap=page.render(scale=min(3,1800/max(w,h)))
+            try:
+                ok,jpg=cv2.imencode(".jpg",bitmap.to_numpy(),[cv2.IMWRITE_JPEG_QUALITY,89])
+                if not ok:
+                    raise ValueError("Invalid page")
+                size+=len(jpg)
+                if size>3000000:
+                    raise ValueError("Reduce PDF size")
+                pages.append(base64.b64encode(jpg).decode())
+            finally:
+                bitmap.close()
+                page.close()
+    return {"pages":pages}
+
 def run(data):
     global engine
     with LOCK:
@@ -57,7 +84,11 @@ class handler(BaseHTTPRequestHandler):
         if not hmac.compare_digest(expected,self.headers.get("X-MV-Signature","")):
             return self.reply(403,{})
         try:
-            result=run(json.loads(body))
+            if body.startswith(b"%PDF-"):
+                with LOCK:
+                    result=rasterize(body)
+            else:
+                result=run(json.loads(body))
         except ValueError as err:
             result={"error":str(err)[:120]}
         except Exception as err:

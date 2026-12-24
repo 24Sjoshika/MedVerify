@@ -1,3 +1,4 @@
+import { hostedWorker } from "./hostedWorker";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
@@ -62,6 +63,43 @@ export async function validateEvidence(bytes: Buffer, ext: string) {
     throw new EvidenceError("format");
   }
 }
+// Keep only rebuilt pixels online. This is not an antivirus verdict.
+export async function rebuildEvidence(bytes: Buffer, ext: string) {
+  if (bytes.length > 4000000) throw new EvidenceError("size");
+  await validateEvidence(bytes, ext);
+  try {
+    if (ext === "pdf") {
+      const { pages } = JSON.parse(await hostedWorker(bytes));
+      const source = await PDFDocument.load(bytes);
+      if (!Array.isArray(pages) || pages.length !== source.getPageCount())
+        throw Error();
+      const out = await PDFDocument.create();
+      for (const image of pages) {
+        const jpg = await out.embedJpg(Buffer.from(image, "base64"));
+        const page = out.addPage([jpg.width, jpg.height]);
+        page.drawImage(jpg, {
+          x: 0,
+          y: 0,
+          width: jpg.width,
+          height: jpg.height,
+        });
+      }
+      return Buffer.from(await out.save());
+    }
+    const img = sharp(bytes, { limitInputPixels: 20000000, failOn: "warning" })
+      .rotate()
+      .resize(2400, 2400, { fit: "inside", withoutEnlargement: true });
+    const clean = await (
+      ext === "jpg" ? img.jpeg({ quality: 96 }) : img.png()
+    ).toBuffer();
+    if (clean.length > 4000000) throw new EvidenceError("size");
+    return clean;
+  } catch (error) {
+    if (error instanceof EvidenceError) throw error;
+    throw new EvidenceError("rebuild");
+  }
+}
+
 export async function scanEvidence(bytes: Buffer, ext: string) {
   if (!["jpg", "png", "pdf"].includes(ext)) throw new EvidenceError("format");
   const dir = await mkdtemp(join(tmpdir(), "medverify-"));

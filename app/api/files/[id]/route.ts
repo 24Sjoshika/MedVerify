@@ -27,7 +27,7 @@ export async function GET(
   if (!access(u.role, u.id, d.userId)) return deny();
   const b = await readBlob(z.uuid().parse(f.storagePath));
   if (sha(b) !== f.sha256) return deny();
-    if(f.scanStatus!=="CLEAN"){try{await scanEvidence(b,f.fileName.split(".").pop()||"")}catch{return deny()}}
+    if((f.scanStatus!=="CLEAN" && !(process.env.VERCEL && f.scanStatus==="SANITIZED"))){try{await scanEvidence(b,f.fileName.split(".").pop()||"")}catch{return deny()}}
   await db.$transaction((t) => audit(t, u, "DOWNLOAD", f.id, {}, "Document"));
   return new Response(new Uint8Array(b), {
     headers: {

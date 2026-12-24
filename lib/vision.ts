@@ -1,3 +1,4 @@
+import { hostedWorker } from "./hostedWorker";
 import { spawn } from "node:child_process";
 import { z } from "zod";
 import sharp from "sharp";
@@ -32,7 +33,7 @@ export async function evaluate(
   captures: File[],
   reference: Buffer,
 ) {
-  if (active) throw Error("busy");
+  if (!process.env.VERCEL && active) throw Error("busy");
   active = true;
   try {
     const frames = [];
@@ -53,36 +54,38 @@ export async function evaluate(
       frames,
       reference: await jpeg(reference),
     });
-    const result = await new Promise<string>((resolve, reject) => {
-      const worker = spawn(
-        process.env.FACE_PYTHON || "python",
-        ["-B", "vision/evaluate.py"],
-        {
-          windowsHide: true,
-          timeout: 30000,
-          env: {
-            NODE_ENV: process.env.NODE_ENV,
-            PATH: process.env.PATH,
-            SystemRoot: process.env.SystemRoot,
-            TEMP: process.env.TEMP,
-            USERPROFILE: process.env.USERPROFILE,
-            PYTHONUTF8: "1",
-          },
-        },
-      );
-      let out = "";
-      worker.stdout.on("data", (b) => {
-        out += b;
-        if (out.length > 3000) worker.kill();
-      });
-      worker.stderr.resume();
-      worker.on("error", reject);
-      worker.stdin.on("error", reject);
-      worker.on("close", (code) =>
-        code === 0 ? resolve(out) : reject(Error("inference")),
-      );
-      worker.stdin.end(data);
-    });
+    const result = process.env.VERCEL
+      ? await hostedWorker(data)
+      : await new Promise<string>((resolve, reject) => {
+          const worker = spawn(
+            process.env.FACE_PYTHON || "python",
+            ["-B", "vision/evaluate.py"],
+            {
+              windowsHide: true,
+              timeout: 30000,
+              env: {
+                NODE_ENV: process.env.NODE_ENV,
+                PATH: process.env.PATH,
+                SystemRoot: process.env.SystemRoot,
+                TEMP: process.env.TEMP,
+                USERPROFILE: process.env.USERPROFILE,
+                PYTHONUTF8: "1",
+              },
+            },
+          );
+          let out = "";
+          worker.stdout.on("data", (b) => {
+            out += b;
+            if (out.length > 3000) worker.kill();
+          });
+          worker.stderr.resume();
+          worker.on("error", reject);
+          worker.stdin.on("error", reject);
+          worker.on("close", (code) =>
+            code === 0 ? resolve(out) : reject(Error("inference")),
+          );
+          worker.stdin.end(data);
+        });
     return z
       .union([
         z.object({
