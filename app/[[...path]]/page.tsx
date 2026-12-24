@@ -341,6 +341,14 @@ export default async function Page({
       }
     }
     if (d && d.status !== "PENDING") redirect("/account");
+    if (process.env.VERCEL && (id==="files" || id==="submit")) return (
+      <article>
+        <small>Application · Saved draft</small>
+        <h1>Document and camera checks</h1>
+        <p>Online document scanning and face checks are unavailable. You can edit your draft and return later. Please do not send identity documents by email.</p>
+        <div className="stepNav"><a href="/apply/qualifications">← Back to qualifications</a><a href="/account">Return to workspace →</a></div>
+      </article>
+    );
     const verified = practice || confirmed(d?.draft, mode());
     if (!verified && id !== "personal") redirect("/apply/personal?verify=1");
     if (!steps.includes(id) || (!d?.fullName && id !== "personal"))

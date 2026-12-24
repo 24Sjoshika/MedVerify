@@ -131,3 +131,12 @@ model PrivateBlob {
   id String @id
   data Bytes
 }
+model HostedEmailCode {
+  id String @id
+  subject String
+  digest String?
+  expires DateTime @db.Timestamptz(3)
+  hits Int @default(0)
+  @@index([expires])
+  @@map("mv_email_codes")
+}

@@ -20,7 +20,7 @@ export type Tx = Prisma.TransactionClient;
 export const base = () =>
   pg && process.env.BASE_URL === "http://localhost:3001"
     ? "http://127.0.0.1:3001"
-    : process.env.BASE_URL || "http://localhost:3000";
+    : process.env.BASE_URL || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? "https://"+process.env.VERCEL_PROJECT_PRODUCTION_URL : "http://localhost:3000");
 export async function audit(
   t: Tx,
   u: { id: string; role: string },

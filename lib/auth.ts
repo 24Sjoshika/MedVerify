@@ -1,5 +1,5 @@
 import { recovery } from "./recovery";
-import { pending } from "./otp";
+import { emailStore } from "./otp";
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import { compare } from "bcryptjs";
@@ -16,10 +16,12 @@ export const login = z.object({
     .refine((s) => Buffer.byteLength(s) <= 72),
 });
 export const { auth, handlers, signIn, signOut } = NextAuth({
-  secret: process.env.AUTH_SECRET || local("session"),
+  secret:
+    process.env.AUTH_SECRET ||
+    (process.env.VERCEL ? undefined : local("session")),
   trustHost: true,
   useSecureCookies: base().startsWith("https:"),
-  session: { strategy: "jwt",maxAge:8*60*60 },
+  session: { strategy: "jwt", maxAge: 8 * 60 * 60 },
   callbacks: {
     jwt({ token, user }) {
       if (user)
@@ -49,11 +51,9 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
           );
           if (
             !account ||
-            !pending.consumeEmail(
-              input.proof,
-              account.scope,
-              account.user.email,
-            )
+            !(await (
+              await emailStore()
+            ).consumeEmail(input.proof, account.scope, account.user.email))
           )
             return null;
           const u = account.user;
@@ -84,4 +84,3 @@ export async function requireRole(...roles: string[]) {
   if (!u || !roles.includes(u.role)) redirect("/login");
   return u;
 }
-

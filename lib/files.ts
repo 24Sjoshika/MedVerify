@@ -6,7 +6,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 export const types = ["REGISTRATION_CERTIFICATE", "DEGREE", "GOV_ID", "SELFIE"];
 export const ticket = (id: string, user: string, end: number) =>
-  createHmac("sha256", local("files"))
+  createHmac("sha256", process.env.FILE_TICKET_SECRET || local("files"))
     .update(JSON.stringify([id, user, end]))
     .digest("hex");
 export function link(id: string, user: string) {

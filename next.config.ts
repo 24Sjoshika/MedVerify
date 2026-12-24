@@ -1,7 +1,7 @@
 export default {
   devIndicators: false,
   serverExternalPackages: ["@medverify/online"],
-  distDir: process.env.NODE_ENV==="production" ? ".next-release" : process.env.MEDVERIFY_POSTGRES_URL ? ".next-online" : ".next",
+  distDir: process.env.VERCEL ? ".next" : process.env.NODE_ENV==="production" ? ".next-release" : process.env.MEDVERIFY_POSTGRES_URL ? ".next-online" : ".next",
   experimental: { cpus: 2 },
   async headers() {
     return [

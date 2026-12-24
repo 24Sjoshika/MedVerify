@@ -191,6 +191,13 @@ const g = globalThis as typeof globalThis & {
   inlineOtpV4?: ReturnType<typeof createStore>;
 };
 export const pending = (g.inlineOtpV4 ??= createStore());
+export async function emailStore() {
+  if (!process.env.MEDVERIFY_POSTGRES_URL) return pending;
+  const { pg } = await import("./db");
+  const { hostedCodes } = await import("./hostedCodes");
+  if (!pg) throw Error("Missing online database");
+  return hostedCodes(pg, process.env.AUTH_SECRET || "");
+}
 class EmailFailure extends Error {}
 export async function deliver(kind: Kind, to: string, code: string) {
   if (mode() === "demo") {
@@ -336,7 +343,17 @@ export async function send(
   const code = remote
     ? randomBytes(32).toString("hex")
     : String(randomInt(100000, 1000000));
-  const id = pending.issue(old, scope, email, kind, phone, code);
+  const store = await emailStore();
+  const id =
+    store === pending
+      ? pending.issue(old, scope, email, kind, phone, code)
+      : kind === "email" && "issue" in store
+        ? await (
+            store as ReturnType<typeof import("./hostedCodes").hostedCodes>
+          ).issue(old, scope, email, code, ip)
+        : undefined;
+  if (!id && store !== pending)
+    return { error: "Wait a minute before requesting another code." };
   if (!id)
     return {
       error: "Email verification expired. Verify your email again.",
@@ -373,7 +390,7 @@ export async function send(
           "We could not confirm email delivery. If a code arrived, enter it below. Otherwise wait a minute and resend.",
       };
     }
-    pending.remove(id);
+    await store.remove(id);
     return { error: e.message, reset: true };
   }
 }

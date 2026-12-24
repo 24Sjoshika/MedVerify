@@ -24,7 +24,7 @@ import { reviewRows, labels } from "../../lib/review";
 import { sha } from "../../lib/core";
 import { columns, confirmed, practiceDraft } from "../../lib/application";
 import { contact } from "../../lib/contact";
-import { pending, send, mode } from "../../lib/otp";
+import { emailStore, send, mode } from "../../lib/otp";
 import { cookies } from "next/headers";
 import { evidence, promptFor } from "../../lib/assurance";
 import { z } from "zod";
@@ -264,13 +264,15 @@ export async function POST(req: Request) {
         .regex(/^[0-9]{6}$/)
         .safeParse(v.code);
       if (!code.success) return fail("Enter the six-digit code.");
-      const proof = pending.verifyEmail(old, scope, email, code.data);
+      const proof = await (
+        await emailStore()
+      ).verifyEmail(old, scope, email, code.data);
       if (!proof)
         return fail(
           "Incorrect or expired email code. Check the digits or resend.",
         );
       if (access && !account) {
-        pending.remove(proof);
+        await (await emailStore()).remove(proof);
         jar.delete("mv-otp");
         return fail(
           "No eligible account for this verified email. Create an account or use password sign-in.",
@@ -292,7 +294,10 @@ export async function POST(req: Request) {
       }
       const password = login.shape.password.parse(v.password);
       const account = await recovery(email, op);
-      if (!account || !pending.consumeEmail(proof, account.scope, email))
+      if (
+        !account ||
+        !(await (await emailStore()).consumeEmail(proof, account.scope, email))
+      )
         throw Error();
       await db.user.update({
         where: { id: account.user.id, updatedAt: account.user.updatedAt },
@@ -306,11 +311,13 @@ export async function POST(req: Request) {
       const { gender, phone, country, phoneType } = contact.parse(v);
       const jar = await cookies();
       if (
-        !pending.consumeEmail(
+        !(await (
+          await emailStore()
+        ).consumeEmail(
           jar.get("mv-otp")?.value || "",
           mode() + ":signup",
           email,
-        )
+        ))
       )
         return go("/signup?expired=1");
       jar.delete("mv-otp");
@@ -392,11 +399,13 @@ export async function POST(req: Request) {
           const { gender, phone, country, phoneType } = contact.parse(v);
           const jar = await cookies();
           if (
-            !pending.consumeEmail(
+            !(await (
+              await emailStore()
+            ).consumeEmail(
               jar.get("mv-otp")?.value || "",
               mode() + ":" + u.id,
               u.email,
-            )
+            ))
           )
             return go("/apply/personal?expired=1");
           jar.delete("mv-otp");
@@ -647,7 +656,12 @@ export async function POST(req: Request) {
       if (
         op === "files" &&
         current &&
-        (await db.document.count({ where: { doctorId: current.id, type: { in: types.filter(t=>t!=="SELFIE") } } })) < 3
+        (await db.document.count({
+          where: {
+            doctorId: current.id,
+            type: { in: types.filter((t) => t !== "SELFIE") },
+          },
+        })) < 3
       )
         return go("/apply/files?missing=1");
       return go(

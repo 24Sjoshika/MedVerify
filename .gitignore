@@ -33,3 +33,4 @@ __pycache__/
 *.bak
 /preview-dist/
 !prisma/migrations/**/*.sql
+/.vercel/
