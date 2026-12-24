@@ -30,7 +30,8 @@ def rasterize(body):
     import cv2
     pages=[]
     size=0
-    with pdfium.PdfDocument(body) as doc:
+    from contextlib import closing
+    with closing(pdfium.PdfDocument(body)) as doc:
         if not 1 <= len(doc) <= 25:
             raise ValueError("Invalid page count")
         for page in doc:
