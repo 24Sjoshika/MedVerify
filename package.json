@@ -13,6 +13,7 @@
     "test": "vitest run",
     "seed": "tsx prisma/seed.ts",
     "postinstall": "node setup.mjs && prisma generate && prisma generate --schema prisma/online.prisma",
+    "scan:online": "node --env-file=.env.neon --import tsx scripts/scan-online.ts",
     "dev:online": "node online.mjs",
     "setup:neon": "node connect-neon.mjs",
     "test:vision": "python vision/test_gesture.py && python vision/test_motion.py && python vision/test_screening.py && npm run face:check",

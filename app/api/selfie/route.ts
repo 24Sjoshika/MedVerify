@@ -6,7 +6,7 @@ import { createHmac } from "node:crypto";
 import { allow, local, sha } from "../../../lib/core";
 import { metadata } from "../../../lib/face";
 import { evaluate } from "../../../lib/vision";
-import { scanEvidence, EvidenceError } from "../../../lib/screenFile";
+import { rebuildEvidence, scanEvidence, EvidenceError } from "../../../lib/screenFile";
 import { z } from "zod";
 const fail = (error: string, status = 422) =>
   Response.json({ error }, { status });
@@ -54,14 +54,23 @@ export async function POST(req: Request) {
           409,
         );
     }
-    if (!eyes) await scanEvidence(face, "jpg");
-    else await scanEvidence(Buffer.from(await eyes.arrayBuffer()), "jpg");
+    let reference: Buffer = face;
+    let view = eyes;
+    if (process.env.VERCEL) {
+      reference = await rebuildEvidence(face, "jpg");
+      if (eyes) {
+        const pixels = await rebuildEvidence(Buffer.from(await eyes.arrayBuffer()), "jpg");
+        view = new File([new Uint8Array(pixels)], "eyes.jpg", { type: "image/jpeg" });
+      }
+    } else {
+      await scanEvidence(eyes ? Buffer.from(await eyes.arrayBuffer()) : face, "jpg");
+    }
     const data = eyes ? await upload(f, "SELFIE", d.id) : null;
     pending = data?.storagePath;
     const result = await evaluate(
       [eyes ? "guideEyes" : "guideFace"],
-      eyes ? [eyes] : [],
-      face,
+      view ? [view] : [],
+      reference,
     );
     if ("error" in result)
       return fail(
