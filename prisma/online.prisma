@@ -1,0 +1,133 @@
+generator client {
+  provider = "prisma-client-js"
+  output = "../node_modules/@medverify/online"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("MEDVERIFY_POSTGRES_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Doctor {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  fullName  String
+  dob       String
+  gender    String
+  phone     String
+  photoPath String?
+  status    String
+  draft     Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Registration {
+  id                 String    @id @default(cuid())
+  doctorId           String
+  council            String
+  registrationNumber String
+  registrationYear   Int
+  qualification      String
+  status             String
+  verifiedAt         DateTime?
+  verifiedBy         String?
+  source             String?
+  notes              String?
+
+  @@unique([council, registrationNumber])
+}
+
+model Qualification {
+  id          String  @id @default(cuid())
+  doctorId    String
+  degree      String
+  institution String
+  year        Int
+  documentId  String?
+}
+
+model Document {
+  id          String   @id @default(cuid())
+  doctorId    String
+  type        String
+  fileName    String
+  mime        String
+  size        Int
+  sha256      String
+  storagePath String
+  uploadedAt  DateTime @default(now())
+  scanStatus  String
+}
+
+model VerificationRequest {
+  id             String    @id @default(cuid())
+  doctorId       String
+  status         String
+  submittedAt    DateTime  @default(now())
+  assignedTo     String?
+  decidedAt      DateTime?
+  decisionReason String?
+}
+
+model VerificationCheck {
+  id        String   @id @default(cuid())
+  requestId String
+  provider  String
+  checkType String
+  result    String
+  detail    Json
+  checkedAt DateTime @default(now())
+  checkedBy String?
+}
+
+model Credential {
+  id           String    @id @default(cuid())
+  doctorId     String
+  credentialId String    @unique
+  jws          String
+  payload      Json
+  issuedAt     DateTime
+  expiresAt    DateTime
+  status       String
+  revokedAt    DateTime?
+  revokeReason String?
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  seq        Int      @unique
+  actorId    String
+  actorRole  String
+  action     String
+  entityType String
+  entityId   String
+  detail     Json
+  prevHash   String
+  hash       String
+  createdAt  DateTime @default(now())
+}
+
+model Report {
+  id              String   @id @default(cuid())
+  doctorId        String
+  reason          String
+  reporterContact String?
+  status          String
+  createdAt       DateTime @default(now())
+}
+
+
+model PrivateBlob {
+  id String @id
+  data Bytes
+}

@@ -1,0 +1,11 @@
+services:
+  - type: web
+    name: medverify
+    runtime: static
+    branch: main
+    autoDeployTrigger: commit
+    buildCommand: npm ci --ignore-scripts && npm run preview:build
+    staticPublishPath: ./preview-dist
+    envVars:
+      - key: NODE_VERSION
+        value: "24"

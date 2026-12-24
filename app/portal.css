@@ -1,0 +1,782 @@
+body:has(.mv) > :is(header, footer, div[style*="background"]) {
+  display: none;
+}
+main:has(.mv) {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+.mv {
+  --ink: #073c39;
+  --green: #00695e;
+  --line: #d7e4e0;
+  --peach: #ffdab9;
+  font:
+    16px/1.5 "Segoe UI",
+    Arial,
+    sans-serif;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  background: #f4f8f7;
+}
+.mv button {
+  margin: 0;
+  font-size: inherit;
+}
+.mv button:hover,
+.mv a:hover {
+  opacity: 1;
+  filter: brightness(1.1);
+}
+.mv :focus-visible {
+  outline: 3px solid #de8649;
+  outline-offset: 4px;
+}
+.mv svg {
+  flex-shrink: 0;
+}
+.mvTop,
+.mvTabs,
+.mvSign,
+.mv h2,
+.mv .go,
+.chips,
+.notice,
+.mv .mvGuide button,
+.mv .regLink,
+.applyRow,
+.identity,
+.identity b,
+.load,
+.mv .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.mvTop {
+  background: white;
+  border-bottom: 1px solid var(--line);
+  padding: 0 3.3vw;
+  gap: 2vw;
+  height: 82px;
+}
+.mv .logo {
+  margin-right: auto;
+  font-size: 26px;
+}
+.mvTabs {
+  position: relative;
+  gap: 2.3vw;
+  height: 100%;
+}
+.mvTabs:after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: var(--left);
+  width: var(--size);
+  height: 3px;
+  background: var(--green);
+  transition:
+    left 0.38s cubic-bezier(0.23, 1, 0.32, 1),
+    width 0.35s;
+  border-radius: 5px;
+}
+.mv .mvTabs button,
+.mv .glass,
+.mv .mvGuide button,
+.mvFoot button {
+  background: none;
+  color: inherit;
+  padding: 0;
+  border: 0;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.mv .mvTabs button {
+  height: 100%;
+  color: #47605e;
+}
+.mv .mvTabs button[aria-current],
+.mv .mvTabs button:hover {
+  color: var(--green);
+}
+.mv .glass {
+  padding: 10px;
+  border-radius: 50%;
+  background: #edf5f2;
+}
+.mvSign,
+.mv .go {
+  background: var(--green);
+  border-radius: 9px;
+  color: white;
+  padding: 12px 22px;
+  justify-content: center;
+  font-size: 15px;
+  white-space: nowrap;
+}
+.mvGrid {
+  display: grid;
+  grid-template-columns: clamp(285px, 22vw, 430px) minmax(0, 1fr);
+  min-height: calc(100svh - 82px);
+}
+.mv aside {
+  background:
+    radial-gradient(ellipse at 0 100%, #0c5b53, transparent 62%), #073c39;
+  color: white;
+  padding: clamp(36px, 5vw, 88px) 2.7vw;
+  display: flex;
+  flex-direction: column;
+}
+.mv .eyebrow {
+  font:
+    700 12px/1.5 "Segoe UI",
+    sans-serif;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--green);
+}
+.mv aside .eyebrow {
+  color: #acdad0;
+}
+.mv ol {
+  list-style: none;
+  margin: 40px 0 12px;
+  padding: 0;
+}
+.mv li {
+  display: flex;
+  align-items: center;
+  gap: 17px;
+  position: relative;
+  color: #c2dad6;
+  font-weight: 500;
+  padding-bottom: 39px;
+}
+.mv li:not(:last-child):after {
+  content: "";
+  position: absolute;
+  left: 18px;
+  top: 40px;
+  height: 31px;
+  border-left: 1px dashed #628884;
+}
+.mv li b {
+  width: 37px;
+  height: 37px;
+  border-radius: 50%;
+  border: 1px solid #64938c;
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  flex-shrink: 0;
+}
+.mv li.now,
+.mv li.past {
+  color: white;
+  font-weight: 650;
+}
+.mv .now b {
+  background: var(--peach);
+  color: #073c39;
+  border-color: transparent;
+  animation: halo 2s infinite;
+}
+.mv .past b {
+  background: #87d9be;
+  color: #073c39;
+}
+.mvGuide {
+  border: 1px solid #ffffff38;
+  background: #ffffff0c;
+  border-radius: 13px;
+  padding: 19px;
+  margin-bottom: 42px;
+}
+.mv .mvGuide button {
+  width: 100%;
+  color: #ffdfc5;
+  white-space: normal;
+  text-align: left;
+}
+.mvGuide button span {
+  margin-left: auto;
+  font-size: 20px;
+}
+.mvGuide > div {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 0.35s;
+}
+.mvGuide > div.unfold {
+  grid-template-rows: 1fr;
+}
+.mvGuide > div > div {
+  overflow: hidden;
+}
+.mvGuide p,
+.notice p {
+  font-size: 15px;
+  line-height: 1.6;
+  margin: 9px 0 0;
+  color: #d2e6e1;
+}
+.mv .regLink {
+  color: #fff;
+  margin-top: auto;
+  font-size: 14px;
+  border-top: 1px solid #ffffff38;
+  padding-top: 24px;
+}
+.desk {
+  padding: clamp(36px, 4vw, 80px) 5vw;
+  background: linear-gradient(145deg, #eef7f4, #fcfaf6 87%);
+}
+.mvIntro {
+  position: relative;
+  isolation: isolate;
+  margin-bottom: 36px;
+}
+.mvIntro > div {
+  max-width: 70%;
+}
+.mv .eyebrow i,
+.chips i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #128675;
+  display: inline-block;
+}
+.mv h1 {
+  font:
+    500 clamp(48px, 4.6vw, 88px)/1.1 Georgia,
+    serif;
+  letter-spacing: -0.055em;
+  margin: 15px 0 12px;
+  color: #083e39;
+}
+.mvIntro p {
+  margin: 0;
+  color: #48615f;
+  font-size: clamp(16px, 1.14vw, 21px);
+}
+.pulseArt {
+  position: absolute;
+  right: -2%;
+  top: 0;
+  width: 34%;
+  height: 100%;
+  z-index: -1;
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 22%,
+    #000 90%,
+    transparent
+  );
+}
+.beatLine {
+  stroke-dasharray: 180 489;
+  animation: lineFlow 4s linear infinite;
+}
+.lookupBox,
+.receipt,
+.load {
+  padding: clamp(24px, 2.4vw, 46px);
+  border: 1px solid var(--line);
+  background: white;
+  border-radius: 18px;
+  box-shadow: 0 7px 22px #0f504608;
+}
+.mv h2 {
+  margin: 0;
+  font-size: clamp(22px, 1.6vw, 30px);
+  letter-spacing: -0.03em;
+}
+.mv h2 svg {
+  color: var(--green);
+  width: 25px;
+  height: 25px;
+}
+.mv fieldset {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr 1fr;
+  gap: 20px;
+  align-items: end;
+  min-width: 0;
+  margin: 26px 0;
+}
+.mv fieldset label:first-child {
+  grid-column: 1/-1;
+}
+.mv label {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 0;
+  min-width: 0;
+}
+.mv .lookupBox :is(input, select, textarea) {
+  margin: 8px 0 0;
+  width: 100%;
+  font:
+    400 16px "Segoe UI",
+    sans-serif;
+  color: var(--ink);
+  background: white;
+  border: 1px solid #bed1cc;
+  border-radius: 9px;
+  padding: 0 15px;
+  height: 52px;
+  transition:
+    box-shadow 0.22s,
+    border-color 0.22s;
+}
+.mv .lookupBox :is(input, select, textarea):focus {
+  border-color: var(--green);
+  box-shadow: 0 0 0 4px #0a907719;
+  outline: none;
+}
+.mv .lookupBox textarea {
+  height: auto;
+  padding: 12px;
+}
+.mv .lookupBox .idField input {
+  padding-left: 49px;
+  height: 56px;
+}
+.idField {
+  position: relative;
+}
+.idField svg {
+  position: absolute;
+  left: 16px;
+  top: 25px;
+  color: #59837b;
+}
+.mv .go {
+  height: 52px;
+  font-size: 16px;
+}
+.mv button:active {
+  transform: scale(0.97);
+}
+.chips {
+  padding-top: 23px;
+  border-top: 1px solid #e4eae8;
+  color: #526c68;
+  flex-wrap: wrap;
+  font-size: 14px;
+  gap: 10px;
+}
+.mv .chips button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 13px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: #fafcfb;
+  color: #25504b;
+  font-size: 13px;
+}
+.mv .chips button:hover {
+  background: #fff0df;
+  filter: none;
+  border-color: #efc9a8;
+}
+.chips .tone1 {
+  background: #d99b37;
+}
+.chips .tone2 {
+  background: #87949b;
+}
+.chips .tone3 {
+  background: #cb6049;
+}
+.notice,
+.receipt,
+.load {
+  margin-top: 24px;
+}
+.notice {
+  gap: 18px;
+  background: #fff0e3;
+  border: 1px solid #f3d5bd;
+  border-radius: 14px;
+  padding: 22px 2vw;
+}
+.notice svg {
+  width: 30px;
+  height: 30px;
+}
+.notice p {
+  color: #525c55;
+  margin: 4px 0 0;
+}
+.notice a {
+  margin-left: auto;
+  white-space: nowrap;
+  font-size: 15px;
+}
+.applyRow {
+  justify-content: center;
+  margin-top: 30px;
+  font-size: 15px;
+  flex-wrap: wrap;
+}
+.mvFoot {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 24px;
+  background: #062f2d;
+  color: #d0e1dd;
+  padding: 38px 3.3vw;
+  font-size: 14px;
+}
+.mvFoot p {
+  margin: 6px 0;
+}
+.mvFoot strong,
+.mvFoot button,
+.mvFoot a {
+  color: #ffe0c5;
+}
+.other p {
+  margin: 20px 0;
+}
+.other button {
+  margin-top: 14px;
+}
+.identity {
+  justify-content: space-between;
+  margin: 18px 0;
+  flex-wrap: wrap;
+}
+.identity b {
+  background: #ffe5ca;
+  color: #834511;
+  padding: 7px 14px;
+  border-radius: 24px;
+  animation: reveal 0.45s ease-out;
+}
+.identity b.valid {
+  color: #075e4c;
+  background: #dcf6eb;
+}
+.receipt dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+}
+.receipt dl div {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+  overflow-wrap: anywhere;
+}
+.receipt dt,
+.receipt p {
+  font-size: 14px;
+  color: #536c66;
+}
+.receipt dd {
+  font-weight: 600;
+}
+.receipt a {
+  margin: 12px;
+  display: inline-block;
+}
+.load {
+  flex-wrap: wrap;
+}
+.load b {
+  height: 35px;
+  width: 35px;
+  mask: radial-gradient(transparent 50%, black 52%);
+  border-radius: 50%;
+  animation: spin 1.3s linear infinite;
+}
+.load div {
+  width: 100%;
+  height: 22px;
+  border-radius: 5px;
+  background: linear-gradient(100deg, #ebf3f1 30%, #fafafa, #ebf3f1 65%);
+  background-size: 250%;
+  animation: shimmer 1.2s infinite;
+}
+@keyframes lineFlow {
+  to {
+    stroke-dashoffset: -669;
+  }
+}
+@keyframes halo {
+  0%,
+  100% {
+    box-shadow: 0 0 0 4px #ffdbb740;
+  }
+  60% {
+    box-shadow: 0 0 0 12px #ffdbb700;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes shimmer {
+  to {
+    background-position: -170%;
+  }
+}
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(6px) scale(0.88);
+  }
+}
+@media (min-width: 1500px) {
+  .mv fieldset {
+    grid-template-columns: 1.6fr 1fr 1fr auto;
+  }
+  .mv fieldset label:first-child {
+    grid-column: auto;
+  }
+  .mv .lookupBox .idField input {
+    height: 52px;
+  }
+  .idField svg {
+    top: 23px;
+  }
+  .mv li {
+    font-size: 18px;
+  }
+  .mvIntro {
+    margin-bottom: 52px;
+  }
+  .mv .lookupBox {
+    padding-block: 48px;
+  }
+}
+@media (max-width: 1150px) {
+  .desk {
+    padding: 38px 3vw;
+  }
+  .mv aside {
+    padding: 40px 24px;
+  }
+  .mvTop {
+    padding: 0 2vw;
+  }
+  .mvTabs {
+    gap: 1.6vw;
+  }
+  .notice {
+    flex-wrap: wrap;
+  }
+  .mv .logo {
+    font-size: 22px;
+  }
+  .mv .mvTabs button {
+    font-size: 14px;
+  }
+  .mv fieldset {
+    gap: 12px;
+  }
+}
+@media (max-width: 980px) {
+  .mvGrid {
+    display: block;
+  }
+  .mvTop {
+    height: auto;
+    flex-wrap: wrap;
+    padding: 12px 4vw 0;
+    gap: 10px;
+  }
+  .mvTabs {
+    order: 4;
+    width: 100%;
+    height: 47px;
+    gap: 26px;
+    overflow: auto;
+    scrollbar-width: none;
+  }
+  .mv aside {
+    padding: 20px 4vw;
+  }
+  .mv aside > .eyebrow,
+  .mv .regLink {
+    display: none;
+  }
+  .mv ol {
+    display: flex;
+    margin: 0;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mv li {
+    font-size: 14px;
+    gap: 9px;
+    padding: 0;
+  }
+  .mv li:not(:last-child):after {
+    display: none;
+  }
+  .mv li b {
+    width: 30px;
+    height: 30px;
+  }
+  .mvGuide {
+    padding: 0;
+    margin: 16px 0 0;
+    background: none;
+    border: none;
+  }
+  .mvGuide p {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+  .mv .mvGuide button {
+    font-size: 14px;
+  }
+  .desk {
+    padding: 32px 4vw;
+  }
+  .mvIntro {
+    margin-bottom: 24px;
+  }
+}
+@media (max-width: 690px) {
+  .mv fieldset,
+  .receipt dl {
+    grid-template-columns: 1fr;
+  }
+  .mv li:not(.now) span {
+    display: none;
+  }
+  .mv li.now {
+    flex: 1;
+  }
+  .mv .logo {
+    font-size: 20px;
+  }
+  .mvSign {
+    padding: 10px 13px;
+  }
+  .mvSign svg {
+    display: none;
+  }
+  .mvIntro > div {
+    max-width: none;
+  }
+  .mvIntro h1 {
+    font-size: clamp(35px, 9.6vw, 49px);
+  }
+  .mvIntro p {
+    font-size: 15px;
+  }
+  .pulseArt {
+    width: 26%;
+    top: -15%;
+    height: 70%;
+  }
+  .mv .eyebrow {
+    font-size: 10px;
+    letter-spacing: 1px;
+  }
+  .lookupBox,
+  .receipt {
+    padding: 20px;
+  }
+  .notice {
+    padding: 18px;
+    gap: 10px;
+  }
+  .notice a {
+    margin: 0;
+  }
+  .applyRow {
+    gap: 5px;
+    font-size: 14px;
+  }
+  .chips {
+    gap: 6px;
+  }
+  .mv .chips button {
+    font-size: 12px;
+    padding: 6px 9px;
+  }
+  .mv .lookupBox .idField input {
+    padding-left: 12px;
+  }
+  .idField svg {
+    display: none;
+  }
+  .mvFoot {
+    padding: 28px 5vw;
+  }
+  .mv .mvTabs button {
+    flex-shrink: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mv *,
+  .mv *:after {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+  .pulseArt circle[r="5"] {
+    display: none;
+  }
+  .beatLine {
+    stroke-dasharray: none;
+  }
+}
+@media print {
+  body:has(.mv) * {
+    visibility: hidden;
+  }
+  .mv .receipt,
+  .mv .receipt * {
+    visibility: visible;
+  }
+  .mv .receipt {
+    position: absolute;
+    inset: 0;
+    box-shadow: none;
+    border: none;
+  }
+  .mv .receipt :is(button, a) {
+    display: none;
+  }
+  .mvGrid {
+    display: block;
+    min-height: 0;
+  }
+  .mv :is(.mvFoot, .mvTop, aside, .mvIntro, .lookupBox, .applyRow) {
+    display: none;
+  }
+}
+
+.mv .beatLine {stroke-width:4;stroke-dasharray:280 389}
+.mv .pulseArt use{opacity:1}
+.mv .pulseArt path#beat{opacity:.35}
+.mv .pulseArt{width:35%}
+@media(max-width:690px){
+.mv .pulseArt{width:25%}
+.mvTabs{display:grid;grid-template-columns:repeat(5,auto);gap:0;justify-content:space-between}
+.mv .mvTabs button{font-size:clamp(10px,2.88vw,14px)}
+.mv .go{font-size:16px}
+.mv li{font-size:13px}
+}
+@media(max-width:370px){
+.mv li{font-size:12px}
+.mv li b{height:25px;width:25px}
+.mv .logo{font-size:18px;gap:4px}
+.mv .mvSign{padding:9px}
+.mv .mvTop{gap:6px}
+}
+@media(prefers-reduced-motion:reduce){.mv .beatLine{stroke-dasharray:none}}
