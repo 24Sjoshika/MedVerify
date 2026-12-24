@@ -6,7 +6,7 @@ export default {
         "./vision/read.cjs",
         "./node_modules/tesseract.js/src/**/*",
         "./node_modules/tesseract.js/package.json",
-        "./node_modules/tesseract.js-core/*lstm.wasm.js",
+        "./node_modules/tesseract.js-core/*.wasm",
         "./node_modules/tesseract.js-core/*.js",
         "./node_modules/tesseract.js-core/package.json",
         "./node_modules/@tesseract.js-data/eng/**/*",

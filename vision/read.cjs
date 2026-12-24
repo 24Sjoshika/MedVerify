@@ -7,13 +7,14 @@ async function main() {
   let pages=1;
   if (input.subarray(0, 5).toString() === "%PDF-") {
     const pdf = await import("pdfjs-dist/legacy/build/pdf.mjs");
-    const doc = await pdf.getDocument({
+    const task = pdf.getDocument({
       data: new Uint8Array(input),
       isEvalSupported: false,
       maxImageSize: 12000000,
       useSystemFonts: false,
       verbosity: 0,
-    }).promise;
+    });
+    const doc=await task.promise;
     pages=doc.numPages;
     const n=Number(process.argv[2]||1);
     const page=await doc.getPage(n);
@@ -31,7 +32,7 @@ async function main() {
       viewport,
     }).promise;
     input = canvas.toBuffer("image/png");
-    await doc.destroy();
+    await task.destroy();
   }
   const image = await require("sharp")(input, { limitInputPixels: 20000000 })
     .rotate()
