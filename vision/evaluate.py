@@ -14,7 +14,8 @@ import numpy as np
 import onnxruntime as ort
 
 cv2.setNumThreads(2)
-MODELS = ROOT / "models"
+import os
+MODELS = Path(os.environ.get("MV_MODEL_DIR", ROOT / "models"))
 for key, meta in json.loads((ROOT / "models.json").read_text()).items():
     if hashlib.sha256((MODELS / (key + ".onnx")).read_bytes()).hexdigest() != meta["sha"]:
         raise RuntimeError("Model integrity error")
